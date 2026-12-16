@@ -1,10 +1,28 @@
 import customtkinter as ctk
 from CTkToolTip import CTkToolTip
+import tkinter as tk
 from tkinter import messagebox
 import compressor
 import threading
 
 ctk.set_appearance_mode("Dark")
+
+PANEL_COLOR = "#1F1F1F"
+BORDER_COLOR = "#474747"
+
+TEXTBOX_COLOR = "#111111"
+TEXT_COLOR = ("#111111", "#FFFFFF")
+
+SW_BUTTON_COLOR = "#FFFFFF"
+SW_BUTTON_HOVER_COLOR = "#AAAAAA"
+
+SCROLLBAR_COLOR = "#777777"
+
+ACCENT_COLOR = "#2270E6"
+ACCENT_HOVER_COLOR = "#1A488D"
+
+KONVERT_COLOR = "#009E6E"
+KONVERT_HOVER_COLOR = "#005B3F"
 
 class Aplicativo(ctk.CTk):
 
@@ -19,13 +37,13 @@ class Aplicativo(ctk.CTk):
             self.dir_saida.set(pasta)
 
     def atualizar_label_qualidade(self, valor):
-        self.txt_qualidade.configure(text=f"Qualidade ({int(valor)}%)")
+        self.lbl_qualidade.configure(text=f"Qualidade ({int(valor)}%)")
 
     def atualizar_label_threshold(self, valor):
         if self.slide_threshold.get() > 1024:
-            self.txt_threshold.configure(text=f"Ignorar compressão abaixo de {valor/1024:.2f} MB")
+            self.lbl_threshold.configure(text=f"Ignorar compressão abaixo de {valor / 1024:.2f} MB")
         else:
-            self.txt_threshold.configure(text=f"Ignorar compressão abaixo de {int(valor)} KB")
+            self.lbl_threshold.configure(text=f"Ignorar compressão abaixo de {int(valor)} KB")
 
     def executar_compressao(self):
         entrada = self.dir_entrada.get()
@@ -57,7 +75,7 @@ class Aplicativo(ctk.CTk):
                 return
         else:
             quer_redimensionar = False
-            limite_maior_lado = 2147483647 # maior valor que um int 32 bits armazena
+            limite_maior_lado = 2147483647
 
         copiar_outros = self.chk_copiar_arq.get() == "on"
         salvar_exif = self.chk_preservar_meta.get() == "on"
@@ -65,7 +83,6 @@ class Aplicativo(ctk.CTk):
         limite_tamanho = self.slide_threshold.get()
 
         def tarefa_conversao():
-            # desligar o botão quando começar
             self.botao_converter.configure(state="disabled")
 
             compressor.comprimir(
@@ -80,10 +97,10 @@ class Aplicativo(ctk.CTk):
                 status_compressao=self.txtbox_status,
                 formato_alvo=self.cmb_formato_alvo.get()
             )
-            # reativa o botão quando a conversão terminar
+
             self.botao_converter.configure(state="normal")
             self.txtbox_status.configure(state="normal")
-            self.txtbox_status.see("end")  # rolar textbox para baixo
+            self.txtbox_status.see("end")
             self.txtbox_status.configure(state="disabled")
             self.txtbox_status.update_idletasks()
 
@@ -98,8 +115,14 @@ class Aplicativo(ctk.CTk):
         self.title("FotoKonverter")
         self.geometry("900x625")
 
-        try:
+        try: # Windows window icon
             self.iconbitmap("FotoKonverter.ico")
+        except Exception:
+            pass
+
+        try: # Linux window icon
+            self.icon = tk.PhotoImage(file="../assets/FotoKonverter.png")
+            self.iconphoto(True, self.icon)
         except Exception:
             pass
 
@@ -113,12 +136,13 @@ class Aplicativo(ctk.CTk):
         self.construir_tela()
 
 
-        self.titulo_tela = ctk.CTkLabel( #título
+        self.lbl_titulo_tela = ctk.CTkLabel( #título
             self,
             text="FotoKonverter",
-            font=("Arial", 40, "bold")
+            font=("Arial", 40, "bold"),
+            text_color=TEXT_COLOR
         )
-        self.titulo_tela.grid(
+        self.lbl_titulo_tela.grid(
             row=0,
             column=0,
             columnspan=2,
@@ -131,7 +155,9 @@ class Aplicativo(ctk.CTk):
             width=350,
             height= 50,
             corner_radius=25,
-            fg_color="#1F1F1F"
+            fg_color=PANEL_COLOR,
+            border_width=1,
+            border_color=BORDER_COLOR,
         )
         self.painel_config.grid(
             row = 1,
@@ -146,7 +172,9 @@ class Aplicativo(ctk.CTk):
             width=900,
             height=350,
             corner_radius=25,
-            fg_color="#111111"
+            fg_color=TEXTBOX_COLOR,
+            border_width = 1,
+            border_color = BORDER_COLOR,
         )
         self.painel_status.grid(
             row=1,
@@ -161,7 +189,9 @@ class Aplicativo(ctk.CTk):
             width=900,
             height=150,
             corner_radius=25,
-            fg_color="#1F1F1F"
+            fg_color=PANEL_COLOR,
+            border_width=1,
+            border_color=BORDER_COLOR,
         )
         self.painel_inferior.grid(
             row=2,
@@ -179,24 +209,26 @@ class Aplicativo(ctk.CTk):
         self.painel_config.grid_columnconfigure(2, weight=1)
         self.painel_config.grid_rowconfigure(0, weight=0)
 
-        self.titulo_painel_config = ctk.CTkLabel(
+        self.lbl_titulo_painel_config = ctk.CTkLabel(
             self.painel_config,
             text="Configurações de Conversão",
-            font=("Arial", 20)
+            font=("Arial", 20),
+            text_color=TEXT_COLOR
         )
-        self.titulo_painel_config.grid(
+        self.lbl_titulo_painel_config.grid(
             row=0,
             column=0,
             columnspan=3,
             pady=(10, 5)
         )
 
-        self.txt_redimensionar = ctk.CTkLabel(
+        self.lbl_redimensionar = ctk.CTkLabel(
             self.painel_config,
             text="Redimensionar Imagem",
-            font=("Arial", 16)
+            font=("Arial", 16),
+            text_color=TEXT_COLOR
         )
-        self.txt_redimensionar.grid(
+        self.lbl_redimensionar.grid(
             row=1,
             column=0,
             padx=(20, 10),
@@ -208,8 +240,8 @@ class Aplicativo(ctk.CTk):
 
         self.sw_redimensionar = ctk.CTkSwitch(
             self.painel_config,
-            fg_color="#111111",
-            progress_color="#2270E6",
+            fg_color=TEXTBOX_COLOR,
+            progress_color=ACCENT_COLOR,
             text="",
             #command=
         )
@@ -222,12 +254,13 @@ class Aplicativo(ctk.CTk):
         )
         self.sw_redimensionar.select()
 
-        self.txt_maior_lado = ctk.CTkLabel(
+        self.lbl_maior_lado = ctk.CTkLabel(
             self.painel_config,
             text="Maior Lado (Px)",
-            font=("Arial", 16)
+            font=("Arial", 16),
+            text_color=TEXT_COLOR
         )
-        self.txt_maior_lado.grid(
+        self.lbl_maior_lado.grid(
             row=2,
             column=0,
             padx=(20,10),
@@ -240,8 +273,8 @@ class Aplicativo(ctk.CTk):
             width=200,
             height=40,
             font=("Arial", 16),
-            fg_color="#111111",
-            border_color="#383838",
+            fg_color=TEXTBOX_COLOR,
+            border_color=BORDER_COLOR,
             border_width=1
         )
         self.entry_maior_lado.grid(
@@ -252,12 +285,13 @@ class Aplicativo(ctk.CTk):
             sticky = "w"
         )
 
-        self.txt_formato_alvo = ctk.CTkLabel(
+        self.lbl_formato_alvo = ctk.CTkLabel(
             self.painel_config,
             text="Formato Alvo",
-            font=("Arial", 16)
+            font=("Arial", 16),
+            text_color=TEXT_COLOR
         )
-        self.txt_formato_alvo.grid(
+        self.lbl_formato_alvo.grid(
             row=2,
             column=1,
             padx=(20, 10),
@@ -269,11 +303,11 @@ class Aplicativo(ctk.CTk):
             self.painel_config,
             height=40,
             font=("Arial", 14),
-            fg_color="#111111",
-            button_color="#383838",
-            dropdown_fg_color="#111111",
+            fg_color=TEXTBOX_COLOR,
+            button_color=BORDER_COLOR,
+            dropdown_fg_color=TEXTBOX_COLOR,
             border_width=1,
-            border_color="#383838",
+            border_color=BORDER_COLOR,
             values=[".jpeg", ".webp", ".avif", ".png"]
         )
         self.cmb_formato_alvo.grid(
@@ -284,12 +318,13 @@ class Aplicativo(ctk.CTk):
             sticky="w"
         )
 
-        self.txt_qualidade = ctk.CTkLabel(
+        self.lbl_qualidade = ctk.CTkLabel(
             self.painel_config,
             text="Qualidade ()",
-            font=("Arial", 16)
+            font=("Arial", 16),
+            text_color=TEXT_COLOR
         )
-        self.txt_qualidade.grid(
+        self.lbl_qualidade.grid(
             row=4,
             column=0,
             padx=(20, 10),
@@ -302,10 +337,10 @@ class Aplicativo(ctk.CTk):
             height=18,
             from_=0,
             to=100,
-            button_color="#FFFFFF",
-            fg_color="#111111",
-            button_hover_color="#AAAAAA",
-            progress_color="#2270E6",
+            button_color=SW_BUTTON_COLOR,
+            fg_color=TEXTBOX_COLOR,
+            button_hover_color=SW_BUTTON_HOVER_COLOR,
+            progress_color=ACCENT_COLOR,
             command=self.atualizar_label_qualidade
         )
         self.slide_qualidade.grid(
@@ -319,12 +354,13 @@ class Aplicativo(ctk.CTk):
         self.slide_qualidade.set(85)
         self.atualizar_label_qualidade(85)
 
-        self.txt_threshold = ctk.CTkLabel(
+        self.lbl_threshold = ctk.CTkLabel(
             self.painel_config,
             text="Ignorar compressão abaixo de 0 KB",
-            font=("Arial", 16)
+            font=("Arial", 16),
+            text_color=TEXT_COLOR
         )
-        self.txt_threshold.grid(
+        self.lbl_threshold.grid(
             row=6,
             column=0,
             columnspan=3,
@@ -338,10 +374,10 @@ class Aplicativo(ctk.CTk):
             height=18,
             from_=0,
             to=8192,
-            button_color="#FFFFFF",
-            fg_color="#111111",
+            button_color=SW_BUTTON_COLOR,
+            fg_color=TEXTBOX_COLOR,
             button_hover_color="#AAAAAA",
-            progress_color="#2270E6",
+            progress_color=ACCENT_COLOR,
             number_of_steps=512,
             command=self.atualizar_label_threshold
         )
@@ -350,13 +386,14 @@ class Aplicativo(ctk.CTk):
 
         self.chk_copiar_arq = ctk.CTkCheckBox(
             master=self.painel_config,
-            fg_color="#2270E6",
-            hover_color="#1A488D",
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER_COLOR,
             text=" Copiar arquivos não convertidos para diretório de saída.",
             checkbox_width=18,
             checkbox_height=18,
             corner_radius=5,
-            border_width=2,
+            border_width=1,
+            border_color=BORDER_COLOR,
             font=("Arial", 13),
             onvalue="on",
             offvalue="off"
@@ -373,13 +410,14 @@ class Aplicativo(ctk.CTk):
 
         self.chk_preservar_meta = ctk.CTkCheckBox(
             master=self.painel_config,
-            fg_color="#2270E6",
-            hover_color="#1A488D",
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER_COLOR,
             text=" Preservar metadados (exif) nas imagens convertidas.",
             checkbox_width=18,
             checkbox_height=18,
             corner_radius=5,
-            border_width=2,
+            border_width=1,
+            border_color=BORDER_COLOR,
             font=("Arial", 13),
             onvalue="on",
             offvalue="off"
@@ -401,12 +439,13 @@ class Aplicativo(ctk.CTk):
         self.painel_status.grid_rowconfigure(0, weight=0)
 
 
-        self.titulo_painel_status = ctk.CTkLabel(
+        self.lbl_titulo_painel_status = ctk.CTkLabel(
             self.painel_status,
             text="Status de Conversão",
-            font=("Arial", 20)
+            font=("Arial", 20),
+            text_color=TEXT_COLOR
         )
-        self.titulo_painel_status.grid(
+        self.lbl_titulo_painel_status.grid(
             row=0,
             column=0,
             pady=(10, 10)
@@ -415,18 +454,19 @@ class Aplicativo(ctk.CTk):
         self.txtbox_status = ctk.CTkTextbox(
             master=self.painel_status,
             state="disabled",
-            fg_color="#111111",
+            fg_color=TEXTBOX_COLOR,
             height=320,
-            scrollbar_button_color="#FFFFFF",
+            scrollbar_button_color=SCROLLBAR_COLOR,
 
         )
         self.txtbox_status.grid(
             row=1,
             column=0,
-            sticky="sew"
+            sticky="sew",
+            padx=(2,2),
         )
 
-        ######### PARTES DO PAINEL INFERIOR (SELECIONAR DIRETORIOS E COMPRIMIR) #########
+        ######### PARTES DO PAINEL INFERIOR (SELECIONAR DIRETORIOS E CONVERTER) #########
 
         self.painel_inferior.grid_columnconfigure(1, weight=1)
 
@@ -436,9 +476,9 @@ class Aplicativo(ctk.CTk):
             text="Selecionar",
                 font = ("Arial", 18, "bold"),
             border_spacing=8,
-            corner_radius=5,
-            fg_color = "#2270E6",
-            hover_color="#1A488D",
+            corner_radius=7,
+            fg_color = ACCENT_COLOR,
+            hover_color=ACCENT_HOVER_COLOR,
             command=self.escolher_dir_entrada
         )
         self.btn_selecionar_entrada.grid(
@@ -454,12 +494,13 @@ class Aplicativo(ctk.CTk):
             message="Selecionar a pasta com as imagens \nque devem ser processadas."
         )
 
-        self.txt_diretorio_entrada = ctk.CTkLabel(
+        self.lbl_diretorio_entrada = ctk.CTkLabel(
             self.painel_inferior,
             text="Diretório de Entrada:",
-            font=("Arial", 14)
+            font=("Arial", 14),
+            text_color=TEXT_COLOR
         )
-        self.txt_diretorio_entrada.grid(
+        self.lbl_diretorio_entrada.grid(
             row=0,
             column=1,
             padx=(10, 0),
@@ -468,12 +509,13 @@ class Aplicativo(ctk.CTk):
         )
 
         self.dir_entrada = ctk.StringVar(value="Não Selecionado")
-        self.txt_entrada_caminho = ctk.CTkLabel(
+        self.lbl_entrada_caminho = ctk.CTkLabel(
             self.painel_inferior,
             textvariable=self.dir_entrada,
-            font=("Arial", 12)
+            font=("Arial", 12),
+            text_color=TEXT_COLOR
         )
-        self.txt_entrada_caminho.grid(
+        self.lbl_entrada_caminho.grid(
             row=1,
             column=1,
             padx=(10, 0),
@@ -487,9 +529,9 @@ class Aplicativo(ctk.CTk):
             text="Selecionar",
             font = ("Arial", 18, "bold"),
             border_spacing=8,
-            corner_radius=5,
-            fg_color="#2270E6",
-            hover_color="#1A488D",
+            corner_radius=7,
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER_COLOR,
             command=self.escolher_dir_saida
         )
         self.btn_selecionar_saida.grid(
@@ -504,12 +546,13 @@ class Aplicativo(ctk.CTk):
             message="Selecionar a pasta para onde as\n imagens processadas devem ir."
         )
 
-        self.txt_diretorio_saida = ctk.CTkLabel(
+        self.lbl_diretorio_saida = ctk.CTkLabel(
             self.painel_inferior,
             text="Diretório de Saída:",
-            font=("Arial", 14)
+            font=("Arial", 14),
+            text_color=TEXT_COLOR
         )
-        self.txt_diretorio_saida.grid(
+        self.lbl_diretorio_saida.grid(
             row=2,
             column=1,
             padx=(10, 0),
@@ -518,12 +561,13 @@ class Aplicativo(ctk.CTk):
         )
 
         self.dir_saida = ctk.StringVar(value="Não Selecionado")
-        self.txt_saida_caminho = ctk.CTkLabel(
+        self.lbl_saida_caminho = ctk.CTkLabel(
             self.painel_inferior,
             textvariable=self.dir_saida,
-            font=("Arial", 12)
+            font=("Arial", 12),
+            text_color=TEXT_COLOR
         )
-        self.txt_saida_caminho.grid(
+        self.lbl_saida_caminho.grid(
             row=3,
             column=1,
             padx=(10, 0),
@@ -537,9 +581,9 @@ class Aplicativo(ctk.CTk):
             text="Converter",
             font = ("Arial", 18, "bold"),
             border_spacing=16,
-            corner_radius=5,
-            fg_color="#009E6E",
-            hover_color="#005B3F",
+            corner_radius=7,
+            fg_color=KONVERT_COLOR,
+            hover_color=KONVERT_HOVER_COLOR,
             command=self.executar_compressao
         )
         self.botao_converter.grid(
